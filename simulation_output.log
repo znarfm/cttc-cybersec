@@ -1,0 +1,23 @@
+❯ uv run simulation.py
+╭──────────────── Security Sandbox Simulator ─────────────────╮
+│ Dynamic Brute-Force Login Detection & Mitigation Simulator  │
+│ Algorithm: Sliding Window Log                               │
+│ Mode: Live Event Streaming (Randomized Actions)             │
+│ Config: Max Failures = 3, Window = 10s, Block Duration = 5s │
+╰─────────────────────────────────────────────────────────────╯
+Starting live traffic stream...
+
+[+0.4s] 192.168.1.51 (david) login SUCCESS -> ALLOWED (Access granted, IP untracked/reset)
+[+0.9s] 192.168.1.51 (bob) login SUCCESS -> ALLOWED (Access granted, IP untracked/reset)
+[+1.5s] 192.168.1.52 (bob) login SUCCESS -> ALLOWED (Access granted, IP untracked/reset)
+[+2.2s] 203.0.113.72 (guest) login FAILURE -> DENIED (Failure logged. Remaining attempts before block: 2)
+[+2.6s] 203.0.113.72 (admin) login FAILURE -> DENIED (Failure logged. Remaining attempts before block: 1)
+[+3.3s] 203.0.113.72 (guest) login FAILURE -> BLOCK_TRIGGERED (Active block active for 5.0s!)
+[+3.7s] 203.0.113.72 (support) login FAILURE -> REJECTED_ACTIVE_BLOCK (Blocked! Expiring in 4.7s)
+[+4.4s] 192.168.1.52 (charlie) login FAILURE -> DENIED (Failure logged. Remaining attempts before block: 2)
+[Time +4.4s] sleeping 6.0s for block self-healing...
+[+11.2s] 203.0.113.72 (administrator) login FAILURE -> DENIED (Failure logged. Remaining attempts before block: 2)
+[+11.9s] 203.0.113.72 (admin) login FAILURE -> DENIED (Failure logged. Remaining attempts before block: 1)
+[+12.4s] 203.0.113.72 (root) login SUCCESS -> ALLOWED (Access granted, IP untracked/reset)
+
+Simulation stream complete.

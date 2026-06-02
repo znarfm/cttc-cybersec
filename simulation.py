@@ -43,6 +43,8 @@ def main():
         if step == 9:
             delay = 6.0  # Force block expiration sleep
             console.print(f"[bold dim][Time +{time.time() - start_real_time:.1f}s] sleeping {delay}s for block self-healing...[/bold dim]")
+            time.sleep(delay)
+            continue
 
         time.sleep(delay)
         current_offset = time.time() - start_real_time

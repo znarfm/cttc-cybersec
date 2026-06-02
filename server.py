@@ -1,5 +1,6 @@
 from flask import Flask, request, jsonify, render_template
 import time
+import collections
 from mitigator import BruteForceMitigator
 from threat_types import MitigationStatus
 
@@ -8,8 +9,8 @@ app = Flask(__name__)
 # Initialize mitigator: 3 failures in 10s -> block for 5s
 mitigator = BruteForceMitigator(max_failures=3, window_seconds=10.0, block_duration=5.0)
 
-# In-memory server security logs
-security_logs = []
+# O(1) eviction bounded history logs
+security_logs = collections.deque(maxlen=100)
 
 @app.route("/")
 def index():
@@ -43,10 +44,6 @@ def login():
     }
     security_logs.append(log_entry)
 
-    # Keep logs size bounded (last 100 entries)
-    if len(security_logs) > 100:
-        security_logs.pop(0)
-
     # Build response data
     return jsonify({
         "status": response.status.value,
@@ -57,12 +54,11 @@ def login():
 
 @app.route("/api/logs", methods=["GET"])
 def get_logs():
-    return jsonify(security_logs)
+    return jsonify(list(security_logs))
 
 @app.route("/api/clear", methods=["POST"])
 def clear_state():
-    global security_logs
-    security_logs = []
+    security_logs.clear()
     # Clear mitigator states
     mitigator.failed_logs.clear()
     mitigator.active_blocks.clear()
