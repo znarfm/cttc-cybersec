@@ -367,7 +367,7 @@
                     <span class="terminal-dot active" id="statusIndicator"></span>
                     SOC Security Audit Stream
                 </div>
-                <button class="clear-btn" id="clearStateBtn">Reset State</button>
+                <button type="button" class="clear-btn" id="clearStateBtn">Reset State</button>
             </div>
             <div class="terminal-body" id="logConsole">
                 <div class="log-line" style="color: var(--text-muted);">Console listening for audit events...</div>
@@ -436,10 +436,11 @@
             alertBanner.innerText = msg;
         }
 
-        // Format dates
         function formatTime(timestamp) {
             const date = new Date(timestamp * 1000);
-            return date.toTimeString().split(' ')[0] + '.' + String(date.getMilliseconds()).padStart(3, '0');
+            const timePart = date.toTimeString().split(' ')[0];
+            const msPart = String(date.getMilliseconds()).padStart(3, '0');
+            return `${timePart}.${msPart}`;
         }
 
         // Fetch logs from server
