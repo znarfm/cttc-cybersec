@@ -279,7 +279,7 @@
             font-size: 0.85rem;
             line-height: 1.5;
             display: flex;
-            flex-direction: column-reverse;
+            flex-direction: column;
         }
 
         .log-line {
@@ -454,7 +454,7 @@
                     return;
                 }
 
-                // Render in reverse chronological order (newest at bottom, but terminal uses flex-direction: column-reverse)
+                // Render in chronological order (oldest at top, newest at bottom)
                 logs.forEach(log => {
                     const line = document.createElement("div");
                     line.className = "log-line";
@@ -470,6 +470,9 @@
                     `;
                     logConsole.appendChild(line);
                 });
+                
+                // Auto-scroll to the bottom for newest logs
+                logConsole.scrollTop = logConsole.scrollHeight;
             } catch (err) {
                 console.error("Error fetching logs:", err);
             }
@@ -510,7 +513,7 @@
         // Reset state
         clearStateBtn.addEventListener("click", async () => {
             try {
-                await fetch("/api/clear");
+                await fetch("/api/clear", { method: "POST" });
                 clearCountdown();
                 fetchLogs();
                 showAlert("State and mitigator memory reset.", "success");
