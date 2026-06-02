@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOC Sandbox - Login Mitigation Simulator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(17, 25, 40, 0.75);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            grid-template-columns: 1.2fr 1.8fr;
+            gap: 2rem;
+            align-items: stretch;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            box-shadow: 0 8px 32px 0 rgba(59, 130, 246, 0.15);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #3b82f6, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        }
+
+        .ip-input-container {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-family: inherit;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            width: 100%;
+            margin-top: 1rem;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .credential-helper {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 1.5rem;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .alert-banner {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: none;
+            animation: slideDown 0.3s ease forwards;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: var(--success);
+            display: block;
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--danger);
+            display: block;
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: var(--warning);
+            display: block;
+        }
+
+        /* SOC Terminal Console */
+        .terminal-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .terminal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 0.75rem 1.25rem;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            border: 1px solid var(--card-border);
+            border-bottom: none;
+        }
+
+        .terminal-title {
+            font-family: 'Space Grotesk', monospace;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .terminal-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--danger);
+            box-shadow: 0 0 8px var(--danger);
+            display: inline-block;
+        }
+
+        .terminal-dot.active {
+            background-color: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        .terminal-body {
+            flex-grow: 1;
+            background: rgba(5, 8, 16, 0.95);
+            font-family: 'Space Grotesk', monospace;
+            padding: 1.5rem;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            border: 1px solid var(--card-border);
+            height: 400px;
+            overflow-y: auto;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column-reverse;
+        }
+
+        .log-line {
+            margin-bottom: 0.6rem;
+            word-break: break-all;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .log-tag {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .tag-success { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+        .tag-denied { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        .tag-blocked { background: rgba(239, 68, 68, 0.25); color: var(--danger); }
+        
+        .clear-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .clear-btn:hover {
+            color: var(--text-main);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Login Card -->
+        <div class="glass-card">
+            <h1>SOC Sandbox</h1>
+            <p class="subtitle">Interact with and brute-force the sliding-window log mitigator.</p>
+            
+            <div id="alertBanner" class="alert-banner"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="simulatedIp">Simulated IP Client</label>
+                    <div class="ip-input-container">
+                        <input type="text" id="simulatedIp" value="127.0.0.1" required>
+                        <button type="button" class="btn btn-secondary" id="randomizeIpBtn">Random</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" value="admin" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="submitBtn">Login</button>
+            </form>
+
+            <div class="credential-helper">
+                <strong>Credentials:</strong> admin / password123<br>
+                <strong>Mitigation Rule:</strong> 3 failed attempts within a 10s window will trigger a 5s block.
+            </div>
+        </div>
+
+        <!-- SOC console logs -->
+        <div class="terminal-container">
+            <div class="terminal-header">
+                <div class="terminal-title">
+                    <span class="terminal-dot active" id="statusIndicator"></span>
+                    SOC Security Audit Stream
+                </div>
+                <button class="clear-btn" id="clearStateBtn">Reset State</button>
+            </div>
+            <div class="terminal-body" id="logConsole">
+                <div class="log-line" style="color: var(--text-muted);">Console listening for audit events...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById("loginForm");
+        const alertBanner = document.getElementById("alertBanner");
+        const submitBtn = document.getElementById("submitBtn");
+        const simulatedIp = document.getElementById("simulatedIp");
+        const randomizeIpBtn = document.getElementById("randomizeIpBtn");
+        const logConsole = document.getElementById("logConsole");
+        const clearStateBtn = document.getElementById("clearStateBtn");
+        const statusIndicator = document.getElementById("statusIndicator");
+
+        let activeCountdown = null;
+
+        // Generate random IP helper
+        function generateRandomIp() {
+            return `185.190.${Math.floor(Math.random() * 254) + 1}.${Math.floor(Math.random() * 254) + 1}`;
+        }
+
+        randomizeIpBtn.addEventListener("click", () => {
+            simulatedIp.value = generateRandomIp();
+            clearCountdown();
+        });
+
+        // Clear ongoing block timer
+        function clearCountdown() {
+            if (activeCountdown) {
+                clearInterval(activeCountdown);
+                activeCountdown = null;
+            }
+            submitBtn.disabled = false;
+            submitBtn.innerText = "Login";
+            alertBanner.style.display = "none";
+            statusIndicator.classList.add("active");
+        }
+
+        // Trigger block cooldown
+        function startBlockCooldown(blockedUntil) {
+            if (activeCountdown) clearInterval(activeCountdown);
+            statusIndicator.classList.remove("active");
+
+            function updateTimer() {
+                const now = Date.now() / 1000;
+                const remaining = blockedUntil - now;
+
+                if (remaining <= 0) {
+                    clearCountdown();
+                    showAlert("Block expired. IP is active again.", "warning");
+                } else {
+                    submitBtn.disabled = true;
+                    submitBtn.innerText = `IP Blocked (${Math.ceil(remaining)}s)`;
+                    showAlert(`CRITICAL THREAT: IP is blocked. Cooldown active: ${remaining.toFixed(1)}s`, "danger");
+                }
+            }
+            updateTimer();
+            activeCountdown = setInterval(updateTimer, 100);
+        }
+
+        function showAlert(msg, type) {
+            alertBanner.className = `alert-banner alert-${type}`;
+            alertBanner.innerText = msg;
+        }
+
+        // Format dates
+        function formatTime(timestamp) {
+            const date = new Date(timestamp * 1000);
+            return date.toTimeString().split(' ')[0] + '.' + String(date.getMilliseconds()).padStart(3, '0');
+        }
+
+        // Fetch logs from server
+        async function fetchLogs() {
+            try {
+                const res = await fetch("/api/logs");
+                const logs = await res.json();
+                
+                logConsole.innerHTML = "";
+                if (logs.length === 0) {
+                    logConsole.innerHTML = `<div class="log-line" style="color: var(--text-muted);">Console listening for audit events...</div>`;
+                    return;
+                }
+
+                // Render in reverse chronological order (newest at bottom, but terminal uses flex-direction: column-reverse)
+                logs.forEach(log => {
+                    const line = document.createElement("div");
+                    line.className = "log-line";
+                    
+                    let tagClass = "tag-denied";
+                    if (log.status === "ALLOWED") tagClass = "tag-success";
+                    if (log.status === "BLOCK_TRIGGERED" || log.status === "REJECTED_ACTIVE_BLOCK") tagClass = "tag-blocked";
+
+                    line.innerHTML = `
+                        <span style="color: var(--text-muted);">[${formatTime(log.timestamp)}]</span>
+                        <span class="log-tag ${tagClass}">${log.status}</span>
+                        <span>IP: <strong style="color: #c084fc;">${log.ip}</strong> Attempt: <strong style="${log.attempt === 'SUCCESS' ? 'color: var(--success)' : 'color: var(--danger)'}">${log.attempt}</strong> (User: ${log.username})</span>
+                    `;
+                    logConsole.appendChild(line);
+                });
+            } catch (err) {
+                console.error("Error fetching logs:", err);
+            }
+        }
+
+        // Form Submit
+        loginForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+            const ip = simulatedIp.value;
+
+            try {
+                const res = await fetch("/api/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, password, simulated_ip: ip })
+                });
+
+                const data = await res.json();
+                
+                if (data.status === "ALLOWED") {
+                    showAlert("Authentication Successful! Access granted.", "success");
+                    clearCountdown();
+                } else if (data.status === "DENIED") {
+                    showAlert(`Access Denied. Remaining attempts: ${data.remaining_attempts}`, "warning");
+                } else if (data.status === "BLOCK_TRIGGERED" || data.status === "REJECTED_ACTIVE_BLOCK") {
+                    startBlockCooldown(data.blocked_until);
+                }
+
+                fetchLogs();
+            } catch (err) {
+                console.error("Login request failed:", err);
+            }
+        });
+
+        // Reset state
+        clearStateBtn.addEventListener("click", async () => {
+            try {
+                await fetch("/api/clear");
+                clearCountdown();
+                fetchLogs();
+                showAlert("State and mitigator memory reset.", "success");
+            } catch (err) {
+                console.error("Failed to reset state:", err);
+            }
+        });
+
+        // Poll logs on start
+        fetchLogs();
+    </script>
+</body>
+</html>
